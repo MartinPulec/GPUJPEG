@@ -594,6 +594,10 @@ gpujpeg_huffman_optimal_tab_gpu_generate(
     double t0 = gpujpeg_get_time();
 #endif
     int ret = 0;
+#ifdef NO_JCHUFF
+    ERROR_MSG("Optimal table generation disabled - jchuff component not compiled in!\n");
+    return GPUJPEG_ERROR;
+#else
     ret = !!gj_gen_optimal_table(&encoder->table_huffman[GPUJPEG_COMPONENT_LUMINANCE][GPUJPEG_HUFFMAN_DC], freqs);
     gpujpeg_table_huffman_encoder_compute(&encoder->table_huffman[GPUJPEG_COMPONENT_LUMINANCE][GPUJPEG_HUFFMAN_DC]);
 
@@ -605,6 +609,7 @@ gpujpeg_huffman_optimal_tab_gpu_generate(
 
     ret = ret | !!gj_gen_optimal_table(&encoder->table_huffman[GPUJPEG_COMPONENT_CHROMINANCE][GPUJPEG_HUFFMAN_AC], freqs + 3 * 257);
     gpujpeg_table_huffman_encoder_compute(&encoder->table_huffman[GPUJPEG_COMPONENT_CHROMINANCE][GPUJPEG_HUFFMAN_AC]);
+#endif
 
 #ifdef DEBUG_TIMERS
     double t1 = gpujpeg_get_time();
